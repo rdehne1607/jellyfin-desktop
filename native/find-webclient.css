@@ -147,3 +147,83 @@ button:disabled {
 #status.error {
     color: #cb272a;
 }
+
+#discovery {
+    width: min(29em, 86vw);
+    margin-bottom: 1.2em;
+}
+
+.connecting #discovery, body:has(#keyboard:not([hidden])) #discovery {
+    display: none;
+}
+
+.discoveryHeader, #nearby button {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    text-align: start;
+}
+
+#nearby-title {
+    font-size: 1.12em;
+    font-weight: 500;
+    margin: 0;
+}
+
+#refresh {
+    font-size: 1.35em;
+    width: 1.8em;
+    height: 1.8em;
+    padding: 0;
+    margin: 0;
+    border-radius: 50%;
+}
+
+#nearby {
+    max-height: 22vh;
+    overflow-y: auto;
+    padding: 0.35em;
+    margin: 0 -0.35em;
+    color: #b7c9da;
+}
+
+#nearby button {
+    width: 100%;
+    margin-top: 0.45em;
+    gap: 0.8em;
+    text-transform: none;
+    letter-spacing: normal;
+    background-color: #242b37;
+    color: #f5f6fb;
+    scroll-margin: 0.35em;
+}
+
+#nearby button:focus, #refresh:focus {
+    background-color: #f7fbff;
+    color: #06131d;
+    outline: 0.14em solid #5fd7ff;
+    outline-offset: 0.1em;
+}
+
+#nearby strong, #nearby span {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+#nearby span {
+    font-size: 0.86em;
+    text-align: end;
+}
+
+#discovery {
+    max-width: 450px;
+}
+
+#container {
+    position: static;
+    min-height: calc(100vh - 3em);
+}
+
+.logo {
+    max-width: min(450px, 80vw);
+}

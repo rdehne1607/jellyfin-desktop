@@ -44,12 +44,54 @@ for (const plugin of plugins) {
 }
 
 window.NativeShell = {
+    oauth: {
+        platform: 'desktop',
+        async redirectUri(state) {
+            const { system } = await window.apiPromise;
+            return new Promise(resolve => system.beginOAuth(state, resolve));
+        },
+        async authorize(url, state, signal) {
+            const { system } = await window.apiPromise;
+            return new Promise(resolve => {
+                const finish = callback => {
+                    signal.removeEventListener('abort', abort);
+                    system.oauthCallback.disconnect(finish);
+                    system.cancelOAuth();
+                    resolve(callback);
+                };
+                const abort = () => finish('');
+                system.oauthCallback.connect(finish);
+                signal.addEventListener('abort', abort, { once: true });
+                if (signal.aborted) abort();
+                else system.openExternalUrl(url);
+            });
+        }
+    },
+
     openUrl(url, target) {
         window.api.system.openExternalUrl(url);
     },
 
     downloadFile(downloadInfo) {
         window.api.system.openExternalUrl(downloadInfo.url);
+    },
+
+    async findServers() {
+        // Keep discovery out of automatic credential-based reconnects.
+        if (!/^#\/?(selectserver|addserver)\b/i.test(location.hash)
+            && location.protocol !== 'qrc:') return [];
+
+        const { system } = await window.apiPromise;
+        return new Promise(resolve => {
+            const finish = servers => {
+                clearTimeout(timer);
+                system.serverDiscoveryFinished.disconnect(finish);
+                resolve(servers);
+            };
+            const timer = setTimeout(() => finish([]), 3500);
+            system.serverDiscoveryFinished.connect(finish);
+            system.discoverServers();
+        });
     },
 
     openClientSettings() {
@@ -585,8 +627,9 @@ async function showSettingsModal() {
         resetSavedServer.style.marginRight = "auto";
         resetSavedServer.style.maxWidth = "50%";
         resetSavedServer.addEventListener("click", async () => {
-            window.jmpInfo.settings.main.userWebClient = '';
-            window.location.href = jmpInfo.scriptPath + "/find-webclient.html";
+            window.api.settings.setValue("main", "userWebClient", "", () => {
+                window.api.system.showServerPicker();
+            });
         });
         group.appendChild(resetSavedServer);
     }

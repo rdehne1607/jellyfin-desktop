@@ -41,6 +41,7 @@ const showStatus = (text, isError = false) => {
 
 const restoreForm = () => {
     isConnecting = false;
+    document.body.classList.remove('connecting');
     title.textContent = title.getAttribute('data-original-text') || 'Server Address';
     title.style.visibility = 'visible';
     address.classList.remove('connecting');
@@ -86,6 +87,7 @@ const startConnecting = async (server) => {
     address.value = server;
 
     isConnecting = true;
+    document.body.classList.add('connecting');
     title.textContent = '';
     title.style.visibility = 'hidden';
     address.classList.add('connecting');
@@ -160,11 +162,9 @@ document.getElementById('address').addEventListener('input', updateButtonState);
 // Enter key handler
 document.addEventListener('keydown', (e) => {
     // The button handles its own Enter activation.
-    if (e.target === button) {
+    if (e.target !== address) {
         return;
     }
-
-    const address = document.getElementById('address');
     if (e.key === 'Enter' && !isConnecting && !address.disabled && address.value.trim()) {
         e.preventDefault();
         startConnecting();
@@ -178,7 +178,7 @@ document.addEventListener('keydown', (e) => {
     const savedServer = window.jmpInfo?.settings?.main?.userWebClient;
     console.log('Auto-connect: savedServer =', savedServer);
 
-    if (savedServer) {
+    if (savedServer && !new URLSearchParams(location.search).has('select')) {
         console.log('Auto-connect: checking saved server', savedServer);
         address.value = savedServer;
         startConnecting(savedServer);

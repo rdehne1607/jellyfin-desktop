@@ -273,6 +273,9 @@ Window
       console.log("WebEngineView size:", width, "x", height, "backgroundColor:", backgroundColor)
       forceActiveFocus()
       mainWindow.reloadWebClient.connect(reload)
+      components.system.serverPickerRequested.connect(function() {
+        web.url = "qrc:///web-client/extension/find-webclient.html?select"
+      })
 
       // Handle CSP workaround from C++
       components.system.pageContentReady.connect(function(html, finalUrl, hadCSP) {

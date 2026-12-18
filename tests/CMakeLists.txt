@@ -39,3 +39,8 @@ target_link_libraries(test_displaymanager jmp_core Qt6::Test)
 target_include_directories(test_displaymanager PRIVATE ${TEST_INCLUDE_DIRS})
 target_compile_definitions(test_displaymanager PRIVATE ${TEST_COMPILE_DEFS})
 add_test(NAME test_displaymanager COMMAND test_displaymanager)
+
+add_executable(test_serverdiscovery test_serverdiscovery.cpp)
+target_link_libraries(test_serverdiscovery jmp_core Qt6::Test)
+target_include_directories(test_serverdiscovery PRIVATE ${TEST_INCLUDE_DIRS})
+add_test(NAME test_serverdiscovery COMMAND test_serverdiscovery)

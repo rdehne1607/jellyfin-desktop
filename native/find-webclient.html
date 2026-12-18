@@ -8,6 +8,13 @@
 <body>
     <div id="container">
         <img class="logo" src="logo.png">
+        <section id="discovery" aria-labelledby="nearby-title">
+            <div class="discoveryHeader">
+                <h2 id="nearby-title"></h2>
+                <button type="button" id="refresh">↻</button>
+            </div>
+            <div id="nearby" aria-live="polite"></div>
+        </section>
         <form id="connect-form">
             <h1 id="title"></h1>
             <div id="spinner"></div>
@@ -18,4 +25,5 @@
     </div>
     <script src="find-webclient.lang.js"></script>
     <script src="find-webclient.js"></script>
+    <script src="serverDiscovery.js"></script>
 </html>

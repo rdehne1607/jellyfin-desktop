@@ -6,6 +6,7 @@ class TestSystemComponent : public QObject
   Q_OBJECT
 
 private slots:
+  void testOAuthCallback();
   void testExtractBaseUrl_data();
   void testExtractBaseUrl();
 };
@@ -146,5 +147,25 @@ void TestSystemComponent::testExtractBaseUrl()
   QCOMPARE(result, expected);
 }
 
-QTEST_APPLESS_MAIN(TestSystemComponent)
+void TestSystemComponent::testOAuthCallback()
+{
+  OAuthCallback listener;
+  QString received;
+  const QString state(43, 's');
+  const QString uri = listener.begin(state, [&](QString url) { received = url; });
+  QVERIFY(uri.startsWith("http://127.0.0.1:"));
+  QNetworkAccessManager network;
+  auto* invalid = network.get(QNetworkRequest(QUrl(uri + "?state=other&code=bad")));
+  QTRY_VERIFY(invalid->isFinished());
+  QCOMPARE(invalid->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt(), 400);
+  QVERIFY(received.isEmpty());
+  const auto callback = uri + "?state=" + state + "&code=ok";
+  auto* valid = network.get(QNetworkRequest(QUrl(callback)));
+  QTRY_VERIFY(valid->isFinished());
+  QCOMPARE(received, callback);
+  QCOMPARE(valid->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt(), 200);
+  QVERIFY(!valid->readAll().contains("code=ok"));
+}
+
+QTEST_GUILESS_MAIN(TestSystemComponent)
 #include "test_systemcomponent.moc"
