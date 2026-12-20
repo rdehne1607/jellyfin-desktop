@@ -93,6 +93,7 @@ public:
   //      "name" -> QString         (symbolic name/ID of the device)
   //      "description" -> QString  (human readable description intended for display)
   //
+  Q_INVOKABLE QVariant getDecoderList();
   Q_INVOKABLE virtual QVariant getAudioDeviceList();
   // Uses the "name" from the device list.
   Q_INVOKABLE virtual void setAudioDevice(const QString& name);

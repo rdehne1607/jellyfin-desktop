@@ -234,7 +234,7 @@ class mpvAudioPlayer {
 
     getDeviceProfile(item, options) {
         if (this.appHost.getDeviceProfile) {
-            return this.appHost.getDeviceProfile(item, options);
+            return this.appHost.getDeviceProfile(item, options).then(window.NativeShell.withDecoders);
         }
 
         return {};

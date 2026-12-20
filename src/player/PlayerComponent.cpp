@@ -879,6 +879,11 @@ void PlayerComponent::seekTo(qint64 ms)
 }
 
 ///////////////////////////////////////////////////////////////////////////////////////////////////
+QVariant PlayerComponent::getDecoderList()
+{
+  return m_mpv ? m_mpv->getProperty("decoder-list") : QVariant();
+}
+
 QVariant PlayerComponent::getAudioDeviceList()
 {
   if (!m_mpv) {

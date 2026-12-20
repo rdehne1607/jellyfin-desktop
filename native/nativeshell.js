@@ -385,6 +385,31 @@ window.initCompleted = new Promise(async (resolve) => {
     resolve();
 });
 
+// Query the running mpv instance at playback time. Older bridges retain their configured profile.
+window.NativeShell.withDecoders = async function (profile) {
+    const player = window.api && window.api.player;
+    if (!player || !player.getDecoderList || !profile.DirectPlayProfiles) return profile;
+
+    const decoders = await new Promise(resolve => {
+        const timer = setTimeout(() => resolve(null), 500);
+        player.getDecoderList(list => {
+            clearTimeout(timer);
+            resolve(list);
+        });
+    });
+    if (!Array.isArray(decoders)) return profile;
+
+    // mpv reports one mixed list of FFmpeg codec names, including hardware aliases.
+    const codecs = [...new Set(decoders.map(entry => entry.codec).filter(Boolean))];
+    if (!codecs.length) return profile;
+
+    for (const entry of profile.DirectPlayProfiles) {
+        if (entry.Type === 'Video' && !entry.VideoCodec) entry.VideoCodec = codecs.join(',');
+        if (['Video', 'Audio'].includes(entry.Type) && !entry.AudioCodec) entry.AudioCodec = codecs.join(',');
+    }
+    return profile;
+};
+
 window.NativeShell.AppHost = {
     init() {
         return Promise.resolve({
